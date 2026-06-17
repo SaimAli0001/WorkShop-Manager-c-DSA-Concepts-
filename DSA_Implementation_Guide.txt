@@ -1,0 +1,128 @@
+___________________________________________________________
+    AutoServicePro - Data Structures & Algorithms Implementation
+___________________________________________________________
+
+This document details the technical implementation of core Data Structures used in the AutoServicePro Automobile Workshop Management System.
+
+===========================================================
+1. PRIORITY QUEUES (Vehicle Management)
+===========================================================
+Location: src/QueueManager.cpp & app.py (Logic)
+
+Concept: 
+Vehicles are not just processed First-In-First-Out (FIFO). They are ordered by Urgency.
+
+Implementation:
+- Structure: A Single Linked List (`Node* head`) where each node contains a `Vehicle` and `next` pointer.
+- Logic:
+  - We maintain ONE sorted list. Higher priority vehicles are always kept ahead of lower priority ones.
+  - Vehicles with the SAME priority level are kept in arrival order (FIFO).
+- Priority Levels (Integer):
+  - 3: Critical (Emergency)
+  - 2: Medium (Repair)
+  - 1: Low (General Maintenance)
+
+- Enqueue Operation (Sorted Insert):
+  - When a vehicle arrives, we traverse the list to find the correct spot.
+  - Complexity: O(N) (Worst case, if inserted at the end).
+  
+- Dequeue Operation (Head Removal):
+  - Service always happens from the front (Highest Priority).
+  - Complexity: O(1) (Visualizes the physical car leaving the lane).
+
+Snippet (Actual C++ Implementation):
+  void enqueue(Vehicle v) {
+      Node* newNode = new Node(v);
+
+      // Case 1: Insert at Front if list empty or higher priority than Head
+      if (head == nullptr || v.getPriorityLevel() > head->data.getPriorityLevel()) {
+          newNode->next = head;
+          head = newNode;
+          return;
+      }
+
+      // Case 2: Sorted Insertion
+      Node* current = head;
+      // Skip nodes with higher or EQUAL priority to maintain FIFO for same-level
+      while (current->next != nullptr && 
+             current->next->data.getPriorityLevel() >= v.getPriorityLevel()) {
+          current = current->next;
+      }
+
+      newNode->next = current->next;
+      current->next = newNode;
+  }
+
+===========================================================
+2. STACK (Undo Operations)
+===========================================================
+Location: src/StackUndo.cpp & app.py (Simulation)
+
+Concept:
+Allows the user to "Undo" the last completed service action (LIFO - Last In, First Out).
+
+Implementation:
+- Structure: Linearly implemented using a `std::vector` or File I/O (in Python).
+- Push Operation (Complete Service):
+  - When a service is done, the record is written to `service_history.txt`.
+  - Effective logical "Top" of stack is the last line of the file.
+- Pop Operation (Undo):
+  - Reading the file, identifying the last line (Top).
+  - Removing it from History.
+  - Restoring the data back to `customers.txt` (The Queue).
+- Complexity:
+  - Push: O(1) (Append to end).
+  - Pop: O(1) (Remove from end).
+
+===========================================================
+3. BINARY SEARCH TREE (Vehicle Search)
+===========================================================
+Location: src/BST.cpp
+
+Concept:
+Efficiently searching for a vehicle by its Registration Number (Unique Key).
+
+Implementation:
+- Structure: Nodes (`BSTNode`) with `left` and `right` children.
+- Ordering Property:
+  - Registration Numbers are compared lexicographically (Alphabetical order).
+  - Left Child < Parent < Right Child.
+- Search Logic:
+  - Start at Root.
+  - If Key == Root, Return Found.
+  - If Key < Root, Go Left.
+  - If Key > Root, Go Right.
+- Why BST?
+  - Search Complexity: O(log n) (Balanced) vs O(n) for finding a car in a linear list.
+
+===========================================================
+4. CIRCULAR MECHANIC ASSIGNMENT (Round Robin)
+===========================================================
+Location: app.py (show_queues)
+
+Concept:
+Ensures mechanics get an equal workload if no specialist is required.
+
+Implementation:
+- Logic:
+  - A persistent counter `rr_counter` is maintained in the session state.
+  - List of Mechanics: `M = [M1, M2, M3, ... Mn]`
+  - Index Calculation: `index = counter % n`
+  - Next Assignment: `counter = counter + 1`
+- Effect:
+  - The index wraps around to 0 after reaching the last mechanic (n-1).
+  - Effectively simulates a **Circular Linked List** traversal where the "Next" of the last node is the "Head".
+  
+===========================================================
+5. LINKED LISTS (Underlying Structure)
+===========================================================
+Location: src/Vehicle.cpp (Storage)
+
+Concept:
+Base structure for dynamic memory management.
+
+Implementation:
+- Used inherently within the Queue and Stack implementations to allow dynamic growth without fixed size limits (unlike Arrays).
+
+___________________________________________________________
+Prepared for User Review | AutoServicePro
